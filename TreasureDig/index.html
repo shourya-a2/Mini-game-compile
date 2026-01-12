@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Pixel Treasure Hunt - A chaotic 1v1 treasure digging duel">
+  <meta name="theme-color" content="#2d1f0f">
+  <title>Treasure Dig Duel</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== START SCREEN ===== -->
+  <div id="start-screen" class="screen active">
+    <div class="start-container">
+      <div class="title-box">
+        <h1 class="game-title">TREASURE</h1>
+        <h1 class="game-title gold">DIG DUEL</h1>
+        <div class="diamond-icon">💎</div>
+      </div>
+      
+      <p class="start-subtitle">Race to find the buried diamond!</p>
+      
+      <button id="start-game-btn" class="earth-btn earth-btn-primary">
+        ⛏️ START DIGGING
+      </button>
+      
+      <div class="instructions">
+        <p>🎮 Click ground tiles to dig</p>
+        <p>🧮 Win math duels for more digs</p>
+        <p>💥 Find items to sabotage the bot!</p>
+        <p>💎 First to find the diamond wins!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="game-screen" class="screen">
+    <div class="game-container">
+      <!-- Duel Banner (Speed Duel Questions) -->
+      <div id="duel-banner" class="duel-banner hidden">
+        <div class="duel-header">
+          <span class="duel-title">⚔️ MATH DUEL! ⚔️</span>
+          <div class="duel-timer-bar">
+            <div id="duel-timer-fill" class="duel-timer-fill"></div>
+          </div>
+        </div>
+        <div class="duel-question" id="duel-question">7 × 8 = ?</div>
+        <div class="duel-options" id="duel-options">
+          <!-- Options inserted by JS -->
+        </div>
+        <div class="duel-status">
+          <span id="duel-player-status" class="duel-player">🧑 You: Thinking...</span>
+          <span id="duel-bot-status" class="duel-bot">🤖 Bot: Calculating...</span>
+        </div>
+      </div>
+
+      <!-- Chaos Event Banner -->
+      <div id="chaos-banner" class="chaos-banner hidden">
+        <span id="chaos-icon" class="chaos-icon">🌋</span>
+        <span id="chaos-text" class="chaos-text">EARTHQUAKE!</span>
+      </div>
+
+      <!-- HUD -->
+      <div class="hud">
+        <!-- Player Side -->
+        <div class="hud-player you-side">
+          <div class="player-avatar">🧑</div>
+          <div class="player-info">
+            <span class="player-name">YOU</span>
+            <div class="dig-display">
+              <span class="dig-icon">⛏️</span>
+              <span id="player-digs" class="dig-count">4</span>
+            </div>
+          </div>
+          <!-- Player Items -->
+          <div class="item-slots">
+            <div id="item-mud" class="item-slot" title="Mud Ball: Stun bot for 4s">
+              <span class="item-icon">💩</span>
+              <span id="mud-count" class="item-count">0</span>
+            </div>
+            <div id="item-steal" class="item-slot" title="Thief Glove: Steal 1 dig">
+              <span class="item-icon">🧤</span>
+              <span id="steal-count" class="item-count">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Timer -->
+        <div class="hud-center">
+          <div id="timer" class="game-timer">60</div>
+          <div id="vs-indicator" class="vs-indicator">VS</div>
+        </div>
+
+        <!-- Bot Side -->
+        <div class="hud-player bot-side">
+          <div class="player-avatar" id="bot-avatar">🤖</div>
+          <div class="player-info">
+            <span class="player-name">BOT</span>
+            <div class="dig-display">
+              <span class="dig-icon">⛏️</span>
+              <span id="bot-digs" class="dig-count">4</span>
+            </div>
+          </div>
+          <div id="bot-status" class="bot-status"></div>
+        </div>
+      </div>
+
+      <!-- Bot Chat Bubble -->
+      <div id="bot-chat" class="bot-chat hidden">
+        <span id="bot-chat-text">I'm gonna win!</span>
+      </div>
+
+      <!-- Game Message -->
+      <div id="game-message" class="game-message">Dig to find the 💎 diamond!</div>
+
+      <!-- Power-ups Bar -->
+      <div class="powerups-bar">
+        <button id="powerup-radar" class="powerup-btn" title="Radar: See warmth in 3x3 area">
+          <span class="powerup-icon">📡</span>
+          <span class="powerup-charges" id="radar-charges">2</span>
+        </button>
+        <button id="powerup-bonus" class="powerup-btn" title="Bonus: +1 dig">
+          <span class="powerup-icon">➕</span>
+          <span class="powerup-charges" id="bonus-charges">1</span>
+        </button>
+        <button id="powerup-scan" class="powerup-btn" title="Scan: Check row/column">
+          <span class="powerup-icon">🔍</span>
+          <span class="powerup-charges" id="scan-charges">2</span>
+        </button>
+        <button id="powerup-wild" class="powerup-btn" title="Wild: Random dig">
+          <span class="powerup-icon">🎲</span>
+          <span class="powerup-charges" id="wild-charges">1</span>
+        </button>
+        <button id="cancel-powerup" class="powerup-btn cancel-btn hidden" title="Cancel">
+          <span class="powerup-icon">✖</span>
+        </button>
+      </div>
+
+      <!-- Mode Indicator -->
+      <div id="mode-indicator" class="mode-indicator hidden">
+        <span id="mode-text">📡 RADAR - Click a tile!</span>
+      </div>
+
+      <!-- The dig grid -->
+      <div id="grid-wrapper">
+        <div id="dig-grid" class="dig-grid">
+          <!-- Tiles generated by JS -->
+        </div>
+      </div>
+
+      <!-- Proximity Meter -->
+      <div class="proximity-bar">
+        <div class="prox-label you-label">🧑 You</div>
+        <div class="prox-track">
+          <div id="prox-you" class="prox-fill you-fill" style="width: 0%"></div>
+          <div id="prox-bot" class="prox-fill bot-fill" style="width: 0%"></div>
+          <div class="prox-diamond">💎</div>
+        </div>
+        <div class="prox-label bot-label">🤖 Bot</div>
+      </div>
+    </div>
+
+    <!-- Question Overlay (when out of digs) -->
+    <div id="question-overlay" class="overlay hidden">
+      <div class="question-modal">
+        <h2 class="modal-title">⛏️ OUT OF DIGS!</h2>
+        <p class="modal-subtitle">Solve to keep digging!</p>
+        
+        <div id="question-card" class="question-card">
+          <p id="question-text" class="question-text math-question">7 × 8 = ?</p>
+          <div id="question-options" class="question-options">
+            <!-- Options inserted by JS -->
+          </div>
+        </div>
+        
+        <div id="question-feedback" class="question-feedback hidden"></div>
+      </div>
+    </div>
+
+    <!-- Confetti container -->
+    <div id="confetti-container" class="confetti-container"></div>
+
+    <!-- Item Effect Overlay -->
+    <div id="effect-overlay" class="effect-overlay hidden">
+      <span id="effect-text" class="effect-text">💩 MUD BALL!</span>
+    </div>
+  </div>
+
+  <!-- ===== END SCREEN ===== -->
+  <div id="end-screen" class="screen">
+    <div class="end-container">
+      <div class="end-diamond">💎</div>
+      <h1 id="end-title" class="game-title end-title">YOU WIN!</h1>
+      <p id="end-message" class="end-message">You found the diamond!</p>
+      
+      <div id="end-stats" class="end-stats"></div>
+      
+      <button id="play-again-btn" class="earth-btn earth-btn-primary">
+        ⛏️ DIG AGAIN
+      </button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

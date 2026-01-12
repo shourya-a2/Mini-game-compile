@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gravity Chaos - vs Bot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Menu Screen -->
+    <div id="menu-screen" class="screen active">
+        <h1>GRAVITY CHAOS</h1>
+        <p class="subtitle">Race the Bot to the Goal!</p>
+        <div class="controls-info">
+            <div class="player-controls">
+                <span class="player-label p1">YOU</span>
+                <span class="keys">W A D</span>
+            </div>
+            <div class="player-controls">
+                <span class="player-label p2">BOT</span>
+                <span class="keys">🤖</span>
+            </div>
+        </div>
+        <button id="start-btn" class="big-btn">START GAME</button>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div id="hud">
+            <div id="timer">60</div>
+            <div id="chaos-rule">NORMAL</div>
+        </div>
+        <canvas id="game-canvas"></canvas>
+        <div id="effect-flash"></div>
+    </div>
+
+    <!-- Quiz Overlay -->
+    <div id="quiz-overlay" class="overlay">
+        <div id="quiz-box">
+            <div id="quiz-question">What is 5 + 3?</div>
+            <div id="quiz-answers">
+                <button class="quiz-btn" data-answer="0">6</button>
+                <button class="quiz-btn" data-answer="1">8</button>
+                <button class="quiz-btn" data-answer="2">10</button>
+            </div>
+            <div id="quiz-timer-bar"></div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="screen">
+        <h1 id="winner-text">YOU WIN!</h1>
+        <p id="win-reason">Reached the goal first!</p>
+        <button id="restart-btn" class="big-btn">PLAY AGAIN</button>
+        <button id="menu-btn" class="big-btn secondary">MAIN MENU</button>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

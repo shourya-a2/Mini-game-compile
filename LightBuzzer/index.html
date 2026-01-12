@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="Light Buzzer - A fast-paced reflex arcade game with math challenges">
+  <meta name="theme-color" content="#0a0a1a">
+  <title>Light Buzzer</title>
+  <!-- Pixel Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Start Screen -->
+  <div id="start-screen" class="screen active">
+    <div class="start-container">
+      <div class="title-box">
+        <div class="siren-icon">🚨</div>
+        <h1 class="game-title">LIGHT</h1>
+        <h1 class="game-title accent">BUZZER</h1>
+        <p class="tagline">TAP AS MANY AS YOU CAN!</p>
+      </div>
+
+      <div class="best-score-display">
+        <span class="best-label">HIGH SCORE</span>
+        <span id="best-score-start" class="best-value">0</span>
+      </div>
+
+      <div class="mode-select">
+        <p class="mode-label">SELECT MODE</p>
+        <div class="mode-buttons">
+          <button class="mode-btn selected" data-mode="rush">
+            <span class="mode-icon">⏱️</span>
+            <span class="mode-name">RUSH</span>
+            <span class="mode-desc">60 seconds</span>
+          </button>
+          <button class="mode-btn" data-mode="endless">
+            <span class="mode-icon">❤️</span>
+            <span class="mode-name">ENDLESS</span>
+            <span class="mode-desc">3 lives</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="start-btn" class="start-btn">
+        <span class="btn-text">START</span>
+        <span class="btn-flash"></span>
+      </button>
+
+      <div class="instructions">
+        <p><strong>HOW TO PLAY</strong></p>
+        <p>Tap lit circles as fast as you can!</p>
+        <p>Answer math questions for power-ups!</p>
+        <p>More lights appear as you score higher!</p>
+      </div>
+
+      <div class="controls-hint">
+        <span class="hint-item">👆 Tap to play</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen">
+    <div class="game-container">
+      <!-- HUD -->
+      <div class="hud">
+        <div class="hud-left">
+          <div class="stat-box score-box">
+            <span class="stat-label">SCORE</span>
+            <span id="score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box streak-box">
+            <span class="stat-label">STREAK</span>
+            <span id="streak" class="stat-value">0</span>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div id="timer-display" class="timer-display">60</div>
+          <div id="lives-display" class="lives-display hidden">
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="stat-box best-score-box">
+            <span class="stat-label">BEST</span>
+            <span id="best-score-hud" class="stat-value">0</span>
+          </div>
+          <button id="sound-toggle" class="sound-toggle" aria-label="Toggle sound">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Math Meter Bar -->
+      <div class="math-meter-container">
+        <span class="meter-label">⚡ MATH</span>
+        <div class="meter-track">
+          <div id="meter-fill" class="meter-fill"></div>
+        </div>
+      </div>
+
+      <!-- Button Grid - 20 circles in 4x5 layout -->
+      <div class="grid-wrapper">
+        <div id="button-grid" class="button-grid">
+          <button class="light-btn" data-index="0"></button>
+          <button class="light-btn" data-index="1"></button>
+          <button class="light-btn" data-index="2"></button>
+          <button class="light-btn" data-index="3"></button>
+          <button class="light-btn" data-index="4"></button>
+          <button class="light-btn" data-index="5"></button>
+          <button class="light-btn" data-index="6"></button>
+          <button class="light-btn" data-index="7"></button>
+          <button class="light-btn" data-index="8"></button>
+          <button class="light-btn" data-index="9"></button>
+          <button class="light-btn" data-index="10"></button>
+          <button class="light-btn" data-index="11"></button>
+          <button class="light-btn" data-index="12"></button>
+          <button class="light-btn" data-index="13"></button>
+          <button class="light-btn" data-index="14"></button>
+          <button class="light-btn" data-index="15"></button>
+          <button class="light-btn" data-index="16"></button>
+          <button class="light-btn" data-index="17"></button>
+          <button class="light-btn" data-index="18"></button>
+          <button class="light-btn" data-index="19"></button>
+        </div>
+      </div>
+
+      <!-- Level Info -->
+      <div class="level-info">
+        <span class="level-label">LIGHTS:</span>
+        <span id="level-display" class="level-display">3</span>
+      </div>
+
+      <!-- Quiz Modal Overlay -->
+      <div id="quiz-overlay" class="quiz-overlay hidden">
+        <div class="quiz-modal">
+          <div class="quiz-header">
+            <span class="quiz-icon">🧠</span>
+            <span class="quiz-title">MATH CHALLENGE!</span>
+          </div>
+          <div class="quiz-question">
+            <span id="quiz-problem" class="quiz-problem">7 × 8 = ?</span>
+          </div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-option="0">56</button>
+            <button class="quiz-option" data-option="1">54</button>
+            <button class="quiz-option" data-option="2">48</button>
+            <button class="quiz-option" data-option="3">64</button>
+          </div>
+          <div id="quiz-feedback" class="quiz-feedback hidden">
+            <span class="feedback-text">Correct! +200 points</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="screen">
+    <div class="gameover-container">
+      <div class="gameover-icon">🏆</div>
+      <div id="new-best-badge" class="new-best-badge hidden">★ NEW BEST! ★</div>
+      <h1 id="gameover-title" class="gameover-title">GAME OVER</h1>
+      <p id="gameover-subtitle" class="gameover-subtitle">Nice reflexes!</p>
+
+      <div class="final-stats">
+        <div class="final-stat">
+          <span class="final-label">FINAL SCORE</span>
+          <span id="final-score" class="final-value big">0</span>
+        </div>
+        <div class="stats-row">
+          <div class="final-stat">
+            <span class="final-label">BEST STREAK</span>
+            <span id="final-streak" class="final-value">0</span>
+          </div>
+          <div class="final-stat">
+            <span class="final-label">LIGHTS HIT</span>
+            <span id="final-hits" class="final-value">0</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="final-stat">
+            <span class="final-label">MATH CORRECT</span>
+            <span id="final-math" class="final-value">0</span>
+          </div>
+          <div class="final-stat">
+            <span class="final-label">ACCURACY</span>
+            <span id="final-accuracy" class="final-value">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gameover-buttons">
+        <button id="restart-btn" class="restart-btn">PLAY AGAIN</button>
+        <button id="menu-btn" class="menu-btn">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

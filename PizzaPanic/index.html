@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="Pizza Panic - The pizza shop is EXPLODING!">
+  <title>Pizza Panic</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== START SCREEN ===== -->
+  <div id="start-screen" class="screen active">
+    <div class="start-container">
+      <!-- Exploding Pizza Box -->
+      <div class="title-box exploding">
+        <div class="explosion-bg"></div>
+        <h1 class="game-title">PIZZA</h1>
+        <h1 class="game-title panic">PANIC!</h1>
+        <span class="pizza-icon explode">🍕</span>
+        <span class="pizza-icon explode delay1">🍕</span>
+        <span class="pizza-icon explode delay2">🍕</span>
+        <p class="start-subtitle">THE SHOP IS EXPLODING!</p>
+      </div>
+      
+      <!-- Order Slip Instructions -->
+      <div class="instructions">
+        <p>🎮 Use <strong>WASD</strong> or <strong>ARROWS</strong> to move</p>
+        <p>🍕 <strong>THROW</strong> slices into the <strong>BOT'S ZONE</strong> (right side)!</p>
+        <p>🖐️ Hold <strong>SPACE</strong> to grab a slice, release to throw!</p>
+        <p>🧠 Answer <strong>MATH</strong> to unlock chaos!</p>
+        <p>💥 Mess gets WORSE over time!</p>
+      </div>
+      
+      <button id="start-btn" class="pizza-btn pizza-btn-primary pulse">LET'S GO!</button>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="game-screen" class="screen">
+    <div class="game-container">
+      <!-- HUD -->
+      <div class="hud">
+        <div class="hud-section hud-left">
+          <div class="player-indicator you">
+            <span class="player-dot you-dot"></span>
+            <span class="player-label">YOU</span>
+            <span id="player-score" class="score-display">0</span>
+          </div>
+        </div>
+        
+        <div class="hud-section hud-center">
+          <div class="timer-label">TIME</div>
+          <div id="timer" class="game-timer">60</div>
+          <div class="chaos-meter-container">
+            <div class="chaos-label">CHAOS</div>
+            <div class="chaos-meter">
+              <div id="chaos-fill" class="chaos-fill"></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="hud-section hud-right">
+          <div class="player-indicator bot">
+            <span id="bot-score" class="score-display">0</span>
+            <span class="player-label">BOT</span>
+            <span class="player-dot bot-dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Effect Banner -->
+      <div id="effect-banner" class="effect-banner hidden">
+        <span id="effect-icon" class="effect-icon">🍕</span>
+        <span id="effect-text" class="effect-text">PIZZA CHAOS!</span>
+      </div>
+
+      <!-- Unlock Tier Display -->
+      <div id="unlock-display" class="unlock-display">
+        <span class="unlock-label">TIER</span>
+        <span id="unlock-tier" class="unlock-tier">0</span>
+        <div class="unlock-icons" id="unlock-icons">
+          <!-- Filled dynamically -->
+        </div>
+      </div>
+
+      <!-- Canvas Arena -->
+      <div id="arena-wrapper">
+        <canvas id="game-canvas"></canvas>
+        <!-- Zone Labels -->
+        <div class="zone-label zone-label-you">YOUR ZONE</div>
+        <div class="zone-label zone-label-bot">BOT ZONE</div>
+      </div>
+
+      <!-- Controls hint -->
+      <div class="controls-hint">
+        <span class="key-hint">W</span>
+        <span class="key-hint">A</span>
+        <span class="key-hint">S</span>
+        <span class="key-hint">D</span>
+        <span class="hint-text">move</span>
+        <span class="key-hint space-key">SPACE</span>
+        <span class="hint-text">grab/throw</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUESTION OVERLAY ===== -->
+  <div id="question-overlay" class="overlay hidden">
+    <div class="question-modal">
+      <div class="modal-title">🧠 MATH TIME! 🧠</div>
+      <div class="question-card">
+        <div id="question-text" class="question-text"></div>
+        <div id="question-options" class="question-options">
+          <!-- Options populated dynamically -->
+        </div>
+      </div>
+      <div id="question-timer-bar" class="question-timer-bar">
+        <div id="question-timer-fill" class="question-timer-fill"></div>
+      </div>
+      <div id="question-feedback" class="question-feedback hidden"></div>
+    </div>
+  </div>
+
+  <!-- ===== END SCREEN ===== -->
+  <div id="end-screen" class="screen">
+    <div class="end-container">
+      <span class="end-pizza">🍕</span>
+      <h2 id="end-title" class="game-title end-title">GAME OVER!</h2>
+      <p id="end-message" class="end-message"></p>
+      
+      <div id="end-stats" class="end-stats">
+        <!-- Stats populated dynamically -->
+      </div>
+      
+      <button id="play-again-btn" class="pizza-btn pizza-btn-primary">AGAIN!</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

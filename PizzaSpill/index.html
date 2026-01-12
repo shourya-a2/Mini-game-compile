@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="Pizza Spill - A chaotic territory game">
+  <title>Pizza Spill</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== START SCREEN ===== -->
+  <div id="start-screen" class="screen active">
+    <div class="start-container">
+      <!-- Pizza Box Lid -->
+      <div class="title-box">
+        <h1 class="game-title">PIZZA</h1>
+        <h1 class="game-title sauce">SPILL</h1>
+        <span class="pizza-icon">🍕</span>
+        <p class="start-subtitle">CLAIM THE MOST MESS!</p>
+      </div>
+      
+      <!-- Order Slip Instructions -->
+      <div class="instructions">
+        <p>🎮 Use <strong>ARROW KEYS</strong> to move</p>
+        <p>🔴 Close loops to claim territory</p>
+        <p>⚠️ Don't let bots cross your trail!</p>
+        <p>❓ Answer questions for chaos!</p>
+      </div>
+      
+      <button id="start-btn" class="pizza-btn pizza-btn-primary">START</button>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="game-screen" class="screen">
+    <div class="game-container">
+      <!-- HUD - Receipt Style -->
+      <div class="hud">
+        <div class="hud-section hud-left">
+          <div class="player-indicator you">
+            <span class="player-dot"></span>
+            <span class="player-label">YOU</span>
+            <span id="player-percent" class="territory-percent">0%</span>
+          </div>
+        </div>
+        
+        <div class="hud-section hud-center">
+          <div class="timer-label">TIME</div>
+          <div id="timer" class="game-timer">60</div>
+        </div>
+        
+        <div class="hud-section hud-right">
+          <div class="bot-scores" id="bot-scores">
+            <!-- Bot scores populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Effect Banner - Sticker Style -->
+      <div id="effect-banner" class="effect-banner hidden">
+        <span id="effect-icon" class="effect-icon">🍕</span>
+        <span id="effect-text" class="effect-text">PIZZA CHAOS!</span>
+      </div>
+
+      <!-- Canvas Arena -->
+      <div id="arena-wrapper">
+        <canvas id="game-canvas"></canvas>
+        
+        <!-- Minimap -->
+        <div id="minimap-container" class="minimap-container">
+          <div class="minimap-label">MAP</div>
+          <canvas id="minimap"></canvas>
+        </div>
+      </div>
+
+      <!-- Controls hint -->
+      <div class="controls-hint">
+        <span class="key-hint">↑</span>
+        <span class="key-hint">↓</span>
+        <span class="key-hint">←</span>
+        <span class="key-hint">→</span>
+        <span class="hint-text">to move</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUESTION OVERLAY ===== -->
+  <div id="question-overlay" class="overlay hidden">
+    <div class="question-modal">
+      <div class="modal-title">🍕 PIZZA QUESTION! 🍕</div>
+      <div class="question-card">
+        <div id="question-text" class="question-text"></div>
+        <div id="question-options" class="question-options">
+          <!-- Options populated dynamically -->
+        </div>
+      </div>
+      <div id="question-feedback" class="question-feedback hidden"></div>
+    </div>
+  </div>
+
+  <!-- ===== END SCREEN ===== -->
+  <div id="end-screen" class="screen">
+    <div class="end-container">
+      <span class="end-pizza">🍕</span>
+      <h2 id="end-title" class="game-title end-title">GAME OVER!</h2>
+      <p id="end-message" class="end-message"></p>
+      
+      <div id="end-stats" class="end-stats">
+        <!-- Stats populated dynamically -->
+      </div>
+      
+      <button id="play-again-btn" class="pizza-btn pizza-btn-primary">AGAIN!</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

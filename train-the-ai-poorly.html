@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Train the AI (Poorly)</title>
+  <style>
+    /* ===== BASE STYLES ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-panel: #12121a;
+      --player-l: #ff3366;
+      --player-r: #33ffcc;
+      --text-main: #e0e0e0;
+      --text-dim: #666;
+      --accent: #ffcc00;
+      --glitch: #ff00ff;
+      --correct: #44ff44;
+      --wrong: #ff4444;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ===== CRT / SCANLINE EFFECT ===== */
+    .crt-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.1) 0px,
+        rgba(0, 0, 0, 0.1) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    .crt-overlay::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.3) 100%);
+    }
+
+    /* ===== SCREEN SHAKE ===== */
+    .shake {
+      animation: shake 0.15s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px) rotate(-0.5deg); }
+      75% { transform: translateX(5px) rotate(0.5deg); }
+    }
+
+    .big-shake {
+      animation: bigShake 0.4s ease-in-out;
+    }
+
+    @keyframes bigShake {
+      0%, 100% { transform: translateX(0) translateY(0); }
+      10% { transform: translateX(-10px) translateY(-5px); }
+      20% { transform: translateX(10px) translateY(5px); }
+      30% { transform: translateX(-8px) translateY(-3px); }
+      40% { transform: translateX(8px) translateY(3px); }
+      50% { transform: translateX(-5px) translateY(-2px); }
+      60% { transform: translateX(5px) translateY(2px); }
+      70% { transform: translateX(-3px) translateY(-1px); }
+      80% { transform: translateX(3px) translateY(1px); }
+      90% { transform: translateX(-1px); }
+    }
+
+    /* ===== GAME CONTAINER ===== */
+    #game-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* ===== START SCREEN ===== */
+    #start-screen {
+      text-align: center;
+      z-index: 10;
+    }
+
+    #start-screen h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 10px var(--glitch), 0 0 20px var(--player-l);
+      animation: titleGlitch 3s infinite;
+    }
+
+    @keyframes titleGlitch {
+      0%, 90%, 100% { 
+        text-shadow: 0 0 10px var(--glitch), 0 0 20px var(--player-l);
+        transform: translateX(0);
+      }
+      92% { 
+        text-shadow: -3px 0 var(--player-r), 3px 0 var(--player-l);
+        transform: translateX(-2px);
+      }
+      94% { 
+        text-shadow: 3px 0 var(--player-r), -3px 0 var(--player-l);
+        transform: translateX(2px);
+      }
+    }
+
+    #start-screen .subtitle {
+      font-size: 1rem;
+      color: var(--text-dim);
+      margin-bottom: 2rem;
+    }
+
+    #start-screen .controls-hint {
+      background: var(--bg-panel);
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin: 1.5rem auto;
+      max-width: 500px;
+      border: 1px solid #333;
+    }
+
+    .controls-hint h3 {
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .player-controls {
+      text-align: center;
+    }
+
+    .player-controls.left { color: var(--player-l); }
+    .player-controls.right { color: var(--player-r); }
+
+    .key {
+      display: inline-block;
+      background: #222;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 0.3rem 0.6rem;
+      margin: 0.2rem;
+      font-weight: bold;
+      min-width: 2rem;
+    }
+
+    .start-prompt {
+      font-size: 1.3rem;
+      margin-top: 2rem;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    #start-btn {
+      background: linear-gradient(135deg, var(--player-l), var(--glitch));
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      padding: 1rem 2.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 1rem;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    #start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px var(--glitch);
+    }
+
+    #start-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ===== GAME ARENA ===== */
+    #arena {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      padding: 1rem;
+    }
+
+    #arena.active {
+      display: flex;
+    }
+
+    /* HUD */
+    #hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      background: var(--bg-panel);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    #timer {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--accent);
+      min-width: 80px;
+      text-align: center;
+    }
+
+    #timer.warning {
+      color: var(--player-l);
+      animation: timerPulse 0.5s infinite;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .player-label {
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .player-label.left { color: var(--player-l); }
+    .player-label.right { color: var(--player-r); }
+
+    #seed-display {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    /* AI STATUS PANEL */
+    #ai-status {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .status-item {
+      text-align: center;
+      background: var(--bg-panel);
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      min-width: 100px;
+    }
+
+    .status-item label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-bottom: 0.3rem;
+    }
+
+    .status-bar {
+      height: 8px;
+      background: #333;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 0.3rem;
+    }
+
+    .status-bar-fill {
+      height: 100%;
+      transition: width 0.2s;
+    }
+
+    .status-bar-fill.stability { background: var(--player-r); }
+    .status-bar-fill.volatility { background: var(--player-l); }
+    .status-bar-fill.recency { background: var(--accent); }
+
+    #ai-state {
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    /* TRACK */
+    #track-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 150px;
+    }
+
+    #track {
+      width: 90%;
+      max-width: 800px;
+      height: 60px;
+      background: linear-gradient(90deg, 
+        var(--player-l) 0%, 
+        var(--bg-panel) 20%, 
+        var(--bg-panel) 80%, 
+        var(--player-r) 100%
+      );
+      border-radius: 30px;
+      position: relative;
+      border: 2px solid #333;
+    }
+
+    #track-labels {
+      width: 90%;
+      max-width: 800px;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    #track-labels span:first-child { color: var(--player-l); }
+    #track-labels span:last-child { color: var(--player-r); }
+
+    #ai-marker {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 0 15px var(--accent);
+      transition: left 0.1s ease-out;
+      z-index: 5;
+    }
+
+    #ai-marker.stuck {
+      background: var(--glitch);
+      box-shadow: 0 0 20px var(--glitch);
+      animation: stuckPulse 0.5s infinite;
+    }
+
+    @keyframes stuckPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    #ai-marker.glitch {
+      animation: markerGlitch 0.3s ease-in-out;
+    }
+
+    @keyframes markerGlitch {
+      0%, 100% { filter: none; }
+      25% { filter: hue-rotate(90deg) brightness(1.5); }
+      50% { filter: hue-rotate(180deg) brightness(0.8); }
+      75% { filter: hue-rotate(270deg) brightness(1.2); }
+    }
+
+    /* CENTER LINE */
+    #track::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--text-dim);
+      transform: translateX(-50%);
+    }
+
+    /* MATH QUESTION PANEL */
+    #question-panel {
+      background: var(--bg-panel);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      text-align: center;
+      border: 2px solid #333;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    #question-panel.stuck {
+      border-color: var(--glitch);
+      background: linear-gradient(135deg, rgba(255,0,255,0.1), rgba(255,204,0,0.1));
+      animation: panelPulse 1s infinite;
+    }
+
+    @keyframes panelPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(255,0,255,0.3); }
+      50% { box-shadow: 0 0 25px rgba(255,0,255,0.6); }
+    }
+
+    #question-status {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+
+    #question-status.stuck {
+      color: var(--glitch);
+      font-weight: bold;
+    }
+
+    #math-question {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 0.5rem 0;
+    }
+
+    #question-hint {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+    }
+
+    #unstick-progress {
+      width: 80%;
+      max-width: 300px;
+      height: 12px;
+      background: #333;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 0.75rem;
+    }
+
+    #unstick-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--player-l), var(--player-r));
+      width: 0%;
+      transition: width 0.15s;
+    }
+
+    #answer-feedback {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 0.5rem;
+      min-height: 1.5em;
+    }
+
+    #answer-feedback.correct {
+      color: var(--correct);
+    }
+
+    #answer-feedback.wrong {
+      color: var(--wrong);
+    }
+
+    /* PLAYER INPUT AREAS */
+    #input-areas {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem;
+      gap: 1rem;
+    }
+
+    .player-input-area {
+      flex: 1;
+      max-width: 45%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .player-input-area h3 {
+      margin-bottom: 0.5rem;
+    }
+
+    .player-input-area.left h3 { color: var(--player-l); }
+    .player-input-area.right h3 { color: var(--player-r); }
+
+    .input-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .input-btn {
+      width: 90px;
+      height: 80px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: 3px solid;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.05s, box-shadow 0.1s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .input-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.1s;
+    }
+
+    .input-btn.flash-correct::after {
+      background: var(--correct);
+      opacity: 0.5;
+      transition: none;
+    }
+
+    .input-btn.flash-wrong::after {
+      background: var(--wrong);
+      opacity: 0.5;
+      transition: none;
+    }
+
+    .player-input-area.left .input-btn {
+      background: rgba(255, 51, 102, 0.2);
+      border-color: var(--player-l);
+      color: var(--player-l);
+    }
+
+    .player-input-area.right .input-btn {
+      background: rgba(51, 255, 204, 0.2);
+      border-color: var(--player-r);
+      color: var(--player-r);
+    }
+
+    .input-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .input-btn:active, .input-btn.active {
+      transform: scale(0.95);
+      box-shadow: 0 0 20px currentColor;
+    }
+
+    .input-btn.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .key-hint {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-top: 0.3rem;
+    }
+
+    /* RESULT SCREEN */
+    #result-screen {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 15, 0.95);
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #result-screen.active {
+      display: flex;
+    }
+
+    #result-title {
+      font-size: 3rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 20px currentColor;
+    }
+
+    #result-title.left { color: var(--player-l); }
+    #result-title.right { color: var(--player-r); }
+    #result-title.draw { color: var(--accent); }
+
+    #result-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-dim);
+      margin-bottom: 2rem;
+    }
+
+    #result-seed {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-bottom: 2rem;
+    }
+
+    #replay-btn {
+      background: linear-gradient(135deg, var(--player-r), var(--accent));
+      border: none;
+      color: var(--bg-dark);
+      font-size: 1.2rem;
+      padding: 1rem 2.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: bold;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    #replay-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px var(--accent);
+    }
+
+    /* MUTE BUTTON */
+    #mute-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: var(--bg-panel);
+      border: 1px solid #333;
+      color: var(--text-dim);
+      padding: 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      z-index: 500;
+    }
+
+    #mute-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* PAUSE OVERLAY */
+    #pause-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 15, 0.9);
+      z-index: 150;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    #pause-overlay.active {
+      display: flex;
+    }
+
+    #pause-overlay h2 {
+      font-size: 3rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    #pause-overlay p {
+      color: var(--text-dim);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      #start-screen h1 { font-size: 1.8rem; }
+      .input-btn { width: 70px; height: 65px; font-size: 0.9rem; }
+      #timer { font-size: 1.5rem; }
+      #math-question { font-size: 1.5rem; }
+      #result-title { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="crt-overlay"></div>
+  
+  <button id="mute-btn" title="Toggle Sound">🔊</button>
+
+  <div id="game-container">
+    <!-- START SCREEN -->
+    <div id="start-screen">
+      <h1>Train the AI (Poorly)</h1>
+      <p class="subtitle">A 1v1 Math Facts Duel</p>
+      
+      <div class="controls-hint">
+        <h3>How to Play</h3>
+        <p style="color: var(--text-dim); margin-bottom: 1rem; font-size: 0.9rem;">
+          The AI gets <strong style="color: var(--glitch);">STUCK</strong> on math facts!<br>
+          Answer TRUE or FALSE to unstick it and push it your way.
+        </p>
+        <div class="controls-row">
+          <div class="player-controls left">
+            <strong>Player L</strong><br>
+            <span class="key">Q</span> TRUE
+            <span class="key">W</span> FALSE
+          </div>
+          <div class="player-controls right">
+            <strong>Player R</strong><br>
+            <span class="key">O</span> TRUE
+            <span class="key">P</span> FALSE
+          </div>
+        </div>
+        <div style="color: var(--text-dim); font-size: 0.8rem; margin-top: 0.5rem;">
+          <span class="key">Space</span> Start/Restart &nbsp;
+          <span class="key">Esc</span> Pause
+        </div>
+      </div>
+      
+      <p style="color: var(--text-dim); max-width: 400px; margin: 1rem auto; font-size: 0.9rem;">
+        Push the AI toward YOUR goal!<br>
+        Correct answers = progress. Wrong answers = setback!
+      </p>
+      
+      <p class="start-prompt">Press SPACE or tap to start</p>
+      <button id="start-btn">START GAME</button>
+    </div>
+
+    <!-- GAME ARENA -->
+    <div id="arena">
+      <!-- HUD -->
+      <div id="hud">
+        <div>
+          <span class="player-label left">PLAYER L</span>
+        </div>
+        <div style="text-align: center;">
+          <div id="timer">55</div>
+          <div id="seed-display">SEED: -----</div>
+        </div>
+        <div>
+          <span class="player-label right">PLAYER R</span>
+        </div>
+      </div>
+
+      <!-- AI STATUS -->
+      <div id="ai-status">
+        <div class="status-item">
+          <label>AI STATE</label>
+          <div id="ai-state">MOVING</div>
+        </div>
+        <div class="status-item">
+          <label>L CORRECT</label>
+          <div id="score-l" style="color: var(--player-l); font-weight: bold;">0</div>
+        </div>
+        <div class="status-item">
+          <label>R CORRECT</label>
+          <div id="score-r" style="color: var(--player-r); font-weight: bold;">0</div>
+        </div>
+      </div>
+
+      <!-- TRACK -->
+      <div id="track-container">
+        <div id="track">
+          <div id="ai-marker">🤖</div>
+        </div>
+        <div id="track-labels">
+          <span>L WINS (-100)</span>
+          <span>R WINS (+100)</span>
+        </div>
+      </div>
+
+      <!-- MATH QUESTION PANEL -->
+      <div id="question-panel">
+        <div id="question-status">AI is moving freely...</div>
+        <div id="math-question">---</div>
+        <div id="question-hint">Wait for the AI to get stuck!</div>
+        <div id="unstick-progress" style="display: none;">
+          <div id="unstick-progress-fill"></div>
+        </div>
+        <div id="answer-feedback"></div>
+      </div>
+
+      <!-- INPUT AREAS -->
+      <div id="input-areas">
+        <div class="player-input-area left">
+          <h3>PLAYER L</h3>
+          <div class="input-buttons">
+            <button class="input-btn disabled" data-player="l" data-choice="true">TRUE</button>
+            <button class="input-btn disabled" data-player="l" data-choice="false">FALSE</button>
+          </div>
+          <div class="key-hint">Q / W</div>
+        </div>
+        <div class="player-input-area right">
+          <h3>PLAYER R</h3>
+          <div class="input-buttons">
+            <button class="input-btn disabled" data-player="r" data-choice="true">TRUE</button>
+            <button class="input-btn disabled" data-player="r" data-choice="false">FALSE</button>
+          </div>
+          <div class="key-hint">O / P</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="pause-overlay">
+      <h2>PAUSED</h2>
+      <p>Press SPACE or ESC to resume</p>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen">
+      <div id="result-title">PLAYER ? WINS!</div>
+      <div id="result-subtitle">The AI has been trained (poorly).</div>
+      <div id="result-seed">Seed: -----</div>
+      <button id="replay-btn">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== CONFIGURATION =====
+    const CONFIG = {
+      roundDuration: 55, // seconds
+      inputCooldown: 100, // ms between inputs per player
+      
+      // Stuck mechanic
+      stuckInterval: { min: 3, max: 6 }, // seconds between stuck events
+      unstickThreshold: 8, // correct answers needed to unstick
+      wrongPenalty: 2, // progress lost on wrong answer
+      
+      // Movement
+      baseSpeed: 0.3, // position units per second when moving
+      unstickBonus: 5, // bonus movement when unsticking (toward winner)
+    };
+
+    // ===== SEEDED RNG (Mulberry32) =====
+    function mulberry32(seed) {
+      return function() {
+        let t = seed += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    let currentSeed = Date.now();
+    let rng = mulberry32(currentSeed);
+
+    function random() { return rng(); }
+    function randomRange(min, max) { return min + random() * (max - min); }
+    function randomInt(min, max) { return Math.floor(randomRange(min, max + 1)); }
+    function randomChoice(arr) { return arr[Math.floor(random() * arr.length)]; }
+
+    // ===== MATH FACT GENERATOR =====
+    function generateMathFact() {
+      const operations = ['+', '-', '*', '/'];
+      const op = randomChoice(operations);
+      
+      let a, b, correctAnswer;
+      
+      switch(op) {
+        case '+':
+          a = randomInt(1, 50);
+          b = randomInt(1, 50);
+          correctAnswer = a + b;
+          break;
+        case '-':
+          a = randomInt(10, 99);
+          b = randomInt(1, a); // ensure positive result
+          correctAnswer = a - b;
+          break;
+        case '*':
+          a = randomInt(2, 12);
+          b = randomInt(2, 12);
+          correctAnswer = a * b;
+          break;
+        case '/':
+          b = randomInt(2, 12);
+          correctAnswer = randomInt(2, 12);
+          a = b * correctAnswer; // ensure clean division
+          break;
+      }
+      
+      // Decide if we show the correct answer or a wrong one
+      const isTrue = random() < 0.5;
+      let shownAnswer = correctAnswer;
+      
+      if (!isTrue) {
+        // Generate a plausible wrong answer
+        const offset = randomChoice([-2, -1, 1, 2, -10, 10, -5, 5]);
+        shownAnswer = correctAnswer + offset;
+        // Ensure it's positive and different
+        if (shownAnswer <= 0 || shownAnswer === correctAnswer) {
+          shownAnswer = correctAnswer + randomInt(1, 5);
+        }
+      }
+      
+      const opSymbol = op === '*' ? '×' : op === '/' ? '÷' : op;
+      
+      return {
+        text: `${a} ${opSymbol} ${b} = ${shownAnswer}`,
+        isTrue: isTrue,
+        a, b, op, correctAnswer, shownAnswer
+      };
+    }
+
+    // ===== AUDIO SYSTEM =====
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, duration, type = 'square', volume = 0.1) {
+      if (isMuted || !audioCtx) return;
+      
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = volume;
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playCorrectSound() {
+      playTone(523, 0.1, 'sine', 0.12);
+      setTimeout(() => playTone(659, 0.1, 'sine', 0.1), 80);
+    }
+
+    function playWrongSound() {
+      playTone(200, 0.15, 'sawtooth', 0.1);
+      setTimeout(() => playTone(150, 0.2, 'sawtooth', 0.08), 100);
+    }
+
+    function playStuckSound() {
+      playTone(300, 0.1, 'square', 0.15);
+      setTimeout(() => playTone(200, 0.15, 'square', 0.12), 100);
+      setTimeout(() => playTone(150, 0.2, 'square', 0.1), 200);
+    }
+
+    function playUnstuckSound() {
+      [400, 500, 600, 800].forEach((freq, i) => {
+        setTimeout(() => playTone(freq, 0.1, 'sine', 0.1), i * 60);
+      });
+    }
+
+    function playWinSound() {
+      [523, 659, 784, 1047].forEach((freq, i) => {
+        setTimeout(() => playTone(freq, 0.2, 'sine', 0.1), i * 100);
+      });
+    }
+
+    // ===== GAME STATE =====
+    const state = {
+      phase: 'start', // start, playing, paused, ended
+      timeRemaining: CONFIG.roundDuration,
+      position: 0, // -100 to +100
+      
+      // Stuck state
+      stuck: false,
+      currentFact: null,
+      unstickProgress: 0,
+      nextStuckTime: 0, // time remaining when next stuck happens
+      
+      // Scoring
+      correctCounts: { l: 0, r: 0 },
+      currentStuckWinner: null, // who answered most correct this stuck period
+      stuckAnswers: { l: 0, r: 0 },
+      
+      // Movement direction (drift when not stuck)
+      drift: 0,
+      
+      // Input cooldowns
+      lastInputTime: { l: 0, r: 0 },
+      
+      // Animation
+      lastFrameTime: 0,
+    };
+
+    // ===== DOM REFERENCES =====
+    const dom = {
+      startScreen: document.getElementById('start-screen'),
+      arena: document.getElementById('arena'),
+      timer: document.getElementById('timer'),
+      seedDisplay: document.getElementById('seed-display'),
+      aiMarker: document.getElementById('ai-marker'),
+      aiState: document.getElementById('ai-state'),
+      scoreL: document.getElementById('score-l'),
+      scoreR: document.getElementById('score-r'),
+      questionPanel: document.getElementById('question-panel'),
+      questionStatus: document.getElementById('question-status'),
+      mathQuestion: document.getElementById('math-question'),
+      questionHint: document.getElementById('question-hint'),
+      unstickProgress: document.getElementById('unstick-progress'),
+      unstickProgressFill: document.getElementById('unstick-progress-fill'),
+      answerFeedback: document.getElementById('answer-feedback'),
+      pauseOverlay: document.getElementById('pause-overlay'),
+      resultScreen: document.getElementById('result-screen'),
+      resultTitle: document.getElementById('result-title'),
+      resultSubtitle: document.getElementById('result-subtitle'),
+      resultSeed: document.getElementById('result-seed'),
+      gameContainer: document.getElementById('game-container'),
+      muteBtn: document.getElementById('mute-btn'),
+    };
+
+    // ===== SCREEN SHAKE =====
+    function shake(big = false) {
+      dom.gameContainer.classList.remove('shake', 'big-shake');
+      void dom.gameContainer.offsetWidth; // Trigger reflow
+      dom.gameContainer.classList.add(big ? 'big-shake' : 'shake');
+    }
+
+    // ===== STUCK MECHANICS =====
+    function scheduleNextStuck() {
+      const delay = randomRange(CONFIG.stuckInterval.min, CONFIG.stuckInterval.max);
+      state.nextStuckTime = state.timeRemaining - delay;
+    }
+
+    function triggerStuck() {
+      state.stuck = true;
+      state.currentFact = generateMathFact();
+      state.unstickProgress = 0;
+      state.stuckAnswers = { l: 0, r: 0 };
+      
+      // Update UI
+      dom.questionPanel.classList.add('stuck');
+      dom.questionStatus.classList.add('stuck');
+      dom.questionStatus.textContent = 'AI STUCK! Answer to unstick!';
+      dom.mathQuestion.textContent = state.currentFact.text;
+      dom.questionHint.textContent = 'Is this TRUE or FALSE?';
+      dom.unstickProgress.style.display = 'block';
+      dom.unstickProgressFill.style.width = '0%';
+      dom.answerFeedback.textContent = '';
+      dom.aiMarker.classList.add('stuck');
+      
+      // Enable buttons
+      document.querySelectorAll('.input-btn').forEach(btn => {
+        btn.classList.remove('disabled');
+      });
+      
+      playStuckSound();
+      shake();
+    }
+
+    function resolveStuck() {
+      state.stuck = false;
+      
+      // Determine who answered more correctly
+      const lAnswers = state.stuckAnswers.l;
+      const rAnswers = state.stuckAnswers.r;
+      
+      // Apply movement bonus toward the winner
+      if (lAnswers > rAnswers) {
+        state.position -= CONFIG.unstickBonus;
+        state.drift = -0.3;
+      } else if (rAnswers > lAnswers) {
+        state.position += CONFIG.unstickBonus;
+        state.drift = 0.3;
+      } else {
+        // Tie - small random drift
+        state.drift = randomRange(-0.2, 0.2);
+      }
+      
+      state.position = Math.max(-100, Math.min(100, state.position));
+      
+      // Update UI
+      dom.questionPanel.classList.remove('stuck');
+      dom.questionStatus.classList.remove('stuck');
+      dom.questionStatus.textContent = 'AI is moving freely...';
+      dom.mathQuestion.textContent = '---';
+      dom.questionHint.textContent = 'Wait for the AI to get stuck!';
+      dom.unstickProgress.style.display = 'none';
+      dom.answerFeedback.textContent = '';
+      dom.aiMarker.classList.remove('stuck');
+      
+      // Disable buttons
+      document.querySelectorAll('.input-btn').forEach(btn => {
+        btn.classList.add('disabled');
+      });
+      
+      playUnstuckSound();
+      shake(true);
+      
+      // Schedule next stuck
+      scheduleNextStuck();
+    }
+
+    function handleAnswer(player, answer) {
+      if (!state.stuck || state.phase !== 'playing') return;
+      
+      const isCorrect = (answer === 'true') === state.currentFact.isTrue;
+      
+      // Flash button
+      const btn = document.querySelector(`.input-btn[data-player="${player}"][data-choice="${answer}"]`);
+      if (btn) {
+        btn.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
+        setTimeout(() => btn.classList.remove('flash-correct', 'flash-wrong'), 150);
+      }
+      
+      if (isCorrect) {
+        state.unstickProgress += 1;
+        state.correctCounts[player]++;
+        state.stuckAnswers[player]++;
+        
+        dom.answerFeedback.textContent = 'CORRECT!';
+        dom.answerFeedback.className = 'correct';
+        
+        playCorrectSound();
+      } else {
+        state.unstickProgress = Math.max(0, state.unstickProgress - CONFIG.wrongPenalty);
+        
+        dom.answerFeedback.textContent = 'WRONG!';
+        dom.answerFeedback.className = 'wrong';
+        
+        playWrongSound();
+        shake();
+      }
+      
+      // Update progress bar
+      const pct = (state.unstickProgress / CONFIG.unstickThreshold) * 100;
+      dom.unstickProgressFill.style.width = Math.min(100, pct) + '%';
+      
+      // Clear feedback after a moment
+      setTimeout(() => {
+        if (state.stuck) {
+          dom.answerFeedback.textContent = '';
+        }
+      }, 400);
+      
+      // Check if unstuck
+      if (state.unstickProgress >= CONFIG.unstickThreshold) {
+        resolveStuck();
+      }
+    }
+
+    // ===== GAME LOOP =====
+    function stepAI(dt) {
+      // Check if should get stuck
+      if (!state.stuck && state.timeRemaining <= state.nextStuckTime && state.timeRemaining > 5) {
+        triggerStuck();
+        return;
+      }
+      
+      // If stuck, don't move
+      if (state.stuck) {
+        return;
+      }
+      
+      // Normal movement based on drift
+      const movement = state.drift * CONFIG.baseSpeed * dt * 60;
+      state.position += movement;
+      
+      // Add small random wobble
+      state.position += randomRange(-0.05, 0.05) * dt * 60;
+      
+      // Decay drift slowly toward zero
+      state.drift *= 0.995;
+      
+      // Clamp position
+      state.position = Math.max(-100, Math.min(100, state.position));
+    }
+
+    function updateUI() {
+      // Timer
+      dom.timer.textContent = Math.ceil(state.timeRemaining);
+      dom.timer.classList.toggle('warning', state.timeRemaining <= 10);
+      
+      // AI marker position (map -100..100 to 5%..95%)
+      const pct = ((state.position + 100) / 200) * 90 + 5;
+      dom.aiMarker.style.left = pct + '%';
+      
+      // AI state
+      dom.aiState.textContent = state.stuck ? 'STUCK!' : 'MOVING';
+      dom.aiState.style.color = state.stuck ? 'var(--glitch)' : 'var(--player-r)';
+      
+      // Scores
+      dom.scoreL.textContent = state.correctCounts.l;
+      dom.scoreR.textContent = state.correctCounts.r;
+    }
+
+    function gameLoop(timestamp) {
+      if (state.phase !== 'playing') {
+        state.lastFrameTime = timestamp;
+        requestAnimationFrame(gameLoop);
+        return;
+      }
+      
+      const dt = (timestamp - state.lastFrameTime) / 1000;
+      state.lastFrameTime = timestamp;
+      
+      // Update timer
+      state.timeRemaining -= dt;
+      
+      // Check win conditions
+      if (state.position <= -100) {
+        endGame('l');
+        return;
+      }
+      if (state.position >= 100) {
+        endGame('r');
+        return;
+      }
+      if (state.timeRemaining <= 0) {
+        if (state.position < 0) {
+          endGame('l');
+        } else if (state.position > 0) {
+          endGame('r');
+        } else {
+          endGame('draw');
+        }
+        return;
+      }
+      
+      // Step AI
+      stepAI(dt);
+      
+      // Update UI
+      updateUI();
+      
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ===== GAME CONTROL =====
+    function startGame() {
+      initAudio();
+      
+      // Generate new seed
+      currentSeed = Date.now();
+      rng = mulberry32(currentSeed);
+      
+      // Reset state
+      state.phase = 'playing';
+      state.timeRemaining = CONFIG.roundDuration;
+      state.position = 0;
+      state.stuck = false;
+      state.currentFact = null;
+      state.unstickProgress = 0;
+      state.correctCounts = { l: 0, r: 0 };
+      state.stuckAnswers = { l: 0, r: 0 };
+      state.drift = 0;
+      state.lastInputTime = { l: 0, r: 0 };
+      
+      // Schedule first stuck
+      scheduleNextStuck();
+      
+      // Update seed display
+      dom.seedDisplay.textContent = `SEED: ${currentSeed}`;
+      
+      // Reset UI
+      dom.questionPanel.classList.remove('stuck');
+      dom.questionStatus.classList.remove('stuck');
+      dom.questionStatus.textContent = 'AI is moving freely...';
+      dom.mathQuestion.textContent = '---';
+      dom.questionHint.textContent = 'Wait for the AI to get stuck!';
+      dom.unstickProgress.style.display = 'none';
+      dom.answerFeedback.textContent = '';
+      dom.aiMarker.classList.remove('stuck');
+      
+      // Disable buttons initially
+      document.querySelectorAll('.input-btn').forEach(btn => {
+        btn.classList.add('disabled');
+      });
+      
+      // Show arena
+      dom.startScreen.style.display = 'none';
+      dom.arena.classList.add('active');
+      dom.resultScreen.classList.remove('active');
+      
+      // Start loop
+      state.lastFrameTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function endGame(winner) {
+      state.phase = 'ended';
+      
+      playWinSound();
+      
+      // Show result
+      dom.resultTitle.className = '';
+      if (winner === 'l') {
+        dom.resultTitle.textContent = 'PLAYER L WINS!';
+        dom.resultTitle.classList.add('left');
+        dom.resultSubtitle.textContent = `AI pushed to ${state.position.toFixed(1)} | L: ${state.correctCounts.l} correct, R: ${state.correctCounts.r} correct`;
+      } else if (winner === 'r') {
+        dom.resultTitle.textContent = 'PLAYER R WINS!';
+        dom.resultTitle.classList.add('right');
+        dom.resultSubtitle.textContent = `AI pushed to ${state.position.toFixed(1)} | L: ${state.correctCounts.l} correct, R: ${state.correctCounts.r} correct`;
+      } else {
+        dom.resultTitle.textContent = 'DRAW!';
+        dom.resultTitle.classList.add('draw');
+        dom.resultSubtitle.textContent = `The AI stayed perfectly balanced. L: ${state.correctCounts.l}, R: ${state.correctCounts.r}`;
+      }
+      
+      dom.resultSeed.textContent = `Seed: ${currentSeed}`;
+      dom.resultScreen.classList.add('active');
+    }
+
+    function togglePause() {
+      if (state.phase === 'playing') {
+        state.phase = 'paused';
+        dom.pauseOverlay.classList.add('active');
+      } else if (state.phase === 'paused') {
+        state.phase = 'playing';
+        dom.pauseOverlay.classList.remove('active');
+        state.lastFrameTime = performance.now();
+        requestAnimationFrame(gameLoop);
+      }
+    }
+
+    // ===== INPUT HANDLING =====
+    function handleInput(player, choice) {
+      if (state.phase !== 'playing') return;
+      if (!state.stuck) return; // Only accept input when stuck
+      
+      const now = Date.now();
+      if (now - state.lastInputTime[player] < CONFIG.inputCooldown) return;
+      state.lastInputTime[player] = now;
+      
+      handleAnswer(player, choice);
+    }
+
+    // Keyboard input
+    const keyMap = {
+      'q': { player: 'l', choice: 'true' },
+      'w': { player: 'l', choice: 'false' },
+      'o': { player: 'r', choice: 'true' },
+      'p': { player: 'r', choice: 'false' },
+    };
+
+    document.addEventListener('keydown', (e) => {
+      const key = e.key.toLowerCase();
+      
+      // Global controls
+      if (key === ' ' || key === 'space') {
+        e.preventDefault();
+        if (state.phase === 'start' || state.phase === 'ended') {
+          startGame();
+        } else if (state.phase === 'playing' || state.phase === 'paused') {
+          togglePause();
+        }
+        return;
+      }
+      
+      if (key === 'escape') {
+        if (state.phase === 'playing' || state.phase === 'paused') {
+          togglePause();
+        }
+        return;
+      }
+      
+      // Player inputs
+      if (keyMap[key]) {
+        e.preventDefault();
+        handleInput(keyMap[key].player, keyMap[key].choice);
+      }
+    });
+
+    // Button clicks
+    document.querySelectorAll('.input-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('disabled')) return;
+        const player = btn.dataset.player;
+        const choice = btn.dataset.choice;
+        handleInput(player, choice);
+      });
+      
+      // Touch support
+      btn.addEventListener('touchstart', (e) => {
+        if (btn.classList.contains('disabled')) return;
+        e.preventDefault();
+        const player = btn.dataset.player;
+        const choice = btn.dataset.choice;
+        handleInput(player, choice);
+      });
+    });
+
+    // Start button
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    
+    // Replay button
+    document.getElementById('replay-btn').addEventListener('click', startGame);
+
+    // Mute button
+    dom.muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      dom.muteBtn.textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    // Initialize game loop (will wait in start phase)
+    requestAnimationFrame(gameLoop);
+
+    // Log startup
+    console.log('Train the AI (Poorly) - Math Facts Edition loaded. Press SPACE to start!');
+  </script>
+</body>
+</html>

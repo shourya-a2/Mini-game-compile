@@ -1,0 +1,872 @@
+/* ===== PIZZA SPILL - Takeout Box Theme CSS ===== */
+
+/* Import a fun rounded font */
+@import url('https://fonts.googleapis.com/css2?family=Chewy&display=swap');
+
+/* ===== CSS VARIABLES ===== */
+:root {
+  /* Cardboard/Takeout palette */
+  --cardboard: #c9a66b;
+  --cardboard-dark: #a07d4a;
+  --cardboard-light: #dfc89e;
+  --grease-stain: rgba(180, 140, 60, 0.3);
+  
+  /* Pizza colors */
+  --pizza-sauce: #d63031;
+  --pizza-sauce-dark: #b71c1c;
+  --pizza-cheese: #fdcb6e;
+  --pizza-cheese-light: #ffeaa7;
+  --pizza-crust: #e8c170;
+  --pizza-crust-dark: #c9a050;
+  --pepperoni: #8b0000;
+  --olive: #2d3436;
+  --basil: #00b894;
+  --mushroom: #b2bec3;
+  
+  /* Arena */
+  --arena-bg: #f5e6c8;
+  
+  /* UI */
+  --bg-dark: #5d4524;
+  --bg-mid: #7a5c35;
+  --text-light: #fff5e6;
+  --text-dark: #3d2914;
+  --text-muted: #c9a88a;
+  
+  /* Player colors */
+  --player-color: #ff6b6b;
+  --player-glow: rgba(255, 107, 107, 0.6);
+  
+  /* Sticker colors */
+  --sticker-red: #e74c3c;
+  --sticker-yellow: #f1c40f;
+  --sticker-green: #2ecc71;
+}
+
+/* ===== RESET & BASE ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Chewy', 'Comic Sans MS', cursive, sans-serif;
+  background: var(--cardboard-dark);
+  color: var(--text-light);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* Cardboard texture background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    /* Grease stains */
+    radial-gradient(ellipse at 20% 30%, var(--grease-stain) 0%, transparent 40%),
+    radial-gradient(ellipse at 75% 60%, var(--grease-stain) 0%, transparent 35%),
+    radial-gradient(ellipse at 45% 80%, var(--grease-stain) 0%, transparent 30%),
+    /* Cardboard grain */
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    ),
+    /* Base cardboard */
+    linear-gradient(180deg, var(--cardboard) 0%, var(--cardboard-dark) 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ===== SCREEN MANAGEMENT ===== */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.screen.shake {
+  animation: screen-shake 0.5s;
+}
+
+@keyframes screen-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  10% { transform: translateX(-12px) rotate(-3deg); }
+  20% { transform: translateX(12px) rotate(3deg); }
+  30% { transform: translateX(-10px) rotate(-2deg); }
+  40% { transform: translateX(10px) rotate(2deg); }
+  50% { transform: translateX(-6px); }
+}
+
+/* ===== STICKER STYLE (used for buttons, labels) ===== */
+.sticker {
+  position: relative;
+  background: var(--sticker-red);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 4px;
+  transform: rotate(-2deg);
+  box-shadow: 
+    2px 2px 0 rgba(0,0,0,0.2),
+    4px 4px 8px rgba(0,0,0,0.3);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.sticker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.sticker:hover {
+  transform: rotate(-2deg) scale(1.05);
+}
+
+.sticker:active {
+  transform: rotate(-2deg) scale(0.98);
+  box-shadow: 1px 1px 0 rgba(0,0,0,0.2), 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+/* ===== PIZZA BUTTONS ===== */
+.pizza-btn {
+  font-family: 'Chewy', cursive;
+  font-size: 1.6rem;
+  letter-spacing: 2px;
+  padding: 18px 36px;
+  background: 
+    radial-gradient(circle at 30% 30%, var(--pizza-cheese-light) 0%, var(--pizza-cheese) 40%, var(--pizza-crust) 70%, var(--pizza-crust-dark) 100%);
+  color: var(--text-dark);
+  border: 6px solid var(--pizza-crust-dark);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 
+    0 6px 0 var(--cardboard-dark),
+    0 8px 20px rgba(0,0,0,0.4),
+    inset 0 -5px 15px rgba(0,0,0,0.1);
+  min-width: 180px;
+  min-height: 80px;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Pepperoni decorations on button */
+.pizza-btn::before {
+  content: '🍕';
+  position: absolute;
+  font-size: 1.5rem;
+  top: 5px;
+  left: 10px;
+  opacity: 0.7;
+}
+
+.pizza-btn::after {
+  content: '🍕';
+  position: absolute;
+  font-size: 1.2rem;
+  bottom: 8px;
+  right: 12px;
+  opacity: 0.6;
+  transform: rotate(45deg);
+}
+
+.pizza-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 
+    0 10px 0 var(--cardboard-dark),
+    0 14px 30px rgba(0,0,0,0.4),
+    inset 0 -5px 15px rgba(0,0,0,0.1);
+}
+
+.pizza-btn:active {
+  transform: translateY(3px);
+  box-shadow: 
+    0 2px 0 var(--cardboard-dark),
+    0 4px 10px rgba(0,0,0,0.3),
+    inset 0 -5px 15px rgba(0,0,0,0.1);
+}
+
+.pizza-btn-primary {
+  background: 
+    radial-gradient(circle at 25% 25%, var(--pizza-sauce-dark) 5%, transparent 10%),
+    radial-gradient(circle at 60% 40%, var(--pizza-sauce-dark) 4%, transparent 8%),
+    radial-gradient(circle at 40% 70%, var(--pizza-sauce-dark) 6%, transparent 12%),
+    radial-gradient(circle at 75% 65%, var(--pizza-sauce-dark) 3%, transparent 7%),
+    radial-gradient(circle at 30% 30%, var(--pizza-cheese-light) 0%, var(--pizza-cheese) 40%, var(--pizza-crust) 70%, var(--pizza-crust-dark) 100%);
+}
+
+/* ===== START SCREEN ===== */
+.start-container {
+  text-align: center;
+  padding: 1.5rem;
+  max-width: 420px;
+}
+
+/* Pizza Box Lid Style */
+.title-box {
+  background: var(--cardboard);
+  border: 4px solid var(--cardboard-dark);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 
+    inset 0 0 30px rgba(0,0,0,0.1),
+    0 8px 20px rgba(0,0,0,0.3);
+  position: relative;
+}
+
+/* Delivery sticker on box */
+.title-box::before {
+  content: 'HOT & FRESH!';
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  background: var(--sticker-red);
+  color: white;
+  font-size: 0.7rem;
+  padding: 4px 10px;
+  border-radius: 3px;
+  transform: rotate(8deg);
+  box-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.game-title {
+  font-size: 3.2rem;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  margin: 0.2rem 0;
+  color: var(--text-dark);
+  text-shadow: 
+    2px 2px 0 var(--pizza-cheese),
+    4px 4px 0 rgba(0,0,0,0.2);
+}
+
+.game-title.sauce {
+  color: var(--pizza-sauce);
+  text-shadow: 
+    2px 2px 0 var(--pizza-sauce-dark),
+    4px 4px 0 rgba(0,0,0,0.2),
+    0 0 20px rgba(214, 48, 49, 0.4);
+}
+
+.pizza-icon {
+  font-size: 4.5rem;
+  display: block;
+  margin: 0.5rem 0;
+  animation: pizza-spin 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+@keyframes pizza-spin {
+  0%, 100% { transform: rotate(-10deg) scale(1); }
+  50% { transform: rotate(10deg) scale(1.1); }
+}
+
+.start-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-dark);
+  margin-top: 0.5rem;
+  opacity: 0.8;
+}
+
+/* Instructions as receipt/order slip */
+.instructions {
+  background: #fffef5;
+  color: var(--text-dark);
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+  border-radius: 2px;
+  font-size: 1rem;
+  line-height: 2;
+  text-align: left;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  border-left: 4px solid var(--pizza-sauce);
+  position: relative;
+  transform: rotate(1deg);
+}
+
+.instructions::before {
+  content: '📋 HOW TO PLAY';
+  display: block;
+  font-size: 0.85rem;
+  color: var(--pizza-sauce);
+  margin-bottom: 0.5rem;
+  letter-spacing: 1px;
+}
+
+.instructions p {
+  margin: 0.3rem 0;
+}
+
+/* ===== GAME SCREEN ===== */
+.game-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* ===== HUD - Receipt Tape Style ===== */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 0;
+  margin-bottom: 0.5rem;
+  gap: 0.5rem;
+}
+
+.hud-section {
+  background: #fffef5;
+  color: var(--text-dark);
+  padding: 0.5rem 0.8rem;
+  border-radius: 3px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  position: relative;
+}
+
+/* Torn paper edge effect */
+.hud-section::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: 
+    linear-gradient(135deg, #fffef5 25%, transparent 25%),
+    linear-gradient(225deg, #fffef5 25%, transparent 25%);
+  background-size: 8px 8px;
+}
+
+.hud-left {
+  flex: 1;
+  border-left: 4px solid var(--player-color);
+}
+
+.hud-center {
+  text-align: center;
+  min-width: 80px;
+}
+
+.hud-right {
+  flex: 1;
+  text-align: right;
+  border-right: 4px solid var(--cardboard-dark);
+}
+
+.player-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.player-indicator.you {
+  font-weight: bold;
+}
+
+.player-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--player-color);
+  box-shadow: 0 0 10px var(--player-glow);
+  animation: dot-pulse 1s infinite;
+}
+
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+}
+
+.player-label {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.territory-percent {
+  font-size: 1.6rem;
+  color: var(--pizza-sauce);
+  margin-left: auto;
+}
+
+.game-timer {
+  font-size: 2.2rem;
+  color: var(--pizza-sauce);
+}
+
+.game-timer.warning {
+  animation: timer-warning 0.5s infinite;
+}
+
+@keyframes timer-warning {
+  50% { color: var(--sticker-red); transform: scale(1.1); }
+}
+
+.timer-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.bot-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-content: flex-end;
+  font-size: 0.8rem;
+}
+
+.bot-score-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 2px 6px;
+  background: rgba(0,0,0,0.05);
+  border-radius: 3px;
+}
+
+.bot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.bot-percent {
+  min-width: 2.5ch;
+}
+
+/* ===== EFFECT BANNER - Sticker Style ===== */
+.effect-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  margin-bottom: 0.5rem;
+  background: var(--sticker-yellow);
+  color: var(--text-dark);
+  border-radius: 4px;
+  transform: rotate(-1deg);
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.2), 0 4px 10px rgba(0,0,0,0.2);
+  animation: sticker-wobble 0.3s infinite alternate;
+}
+
+@keyframes sticker-wobble {
+  from { transform: rotate(-1deg); }
+  to { transform: rotate(1deg); }
+}
+
+.effect-banner.hidden {
+  display: none;
+}
+
+.effect-icon {
+  font-size: 1.5rem;
+}
+
+.effect-text {
+  font-size: 1.2rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+/* ===== ARENA ===== */
+#arena-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 0.25rem;
+  background: var(--cardboard-dark);
+  border-radius: 8px;
+  box-shadow: 
+    inset 0 0 30px rgba(0,0,0,0.3),
+    0 4px 15px rgba(0,0,0,0.3);
+}
+
+#game-canvas {
+  background: var(--arena-bg);
+  border-radius: 6px;
+  border: 3px solid var(--cardboard-dark);
+  box-shadow: 
+    inset 0 0 50px rgba(0,0,0,0.15),
+    0 0 0 6px var(--cardboard),
+    0 8px 20px rgba(0,0,0,0.3);
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ===== MINIMAP ===== */
+.minimap-container {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--cardboard);
+  border: 3px solid var(--cardboard-dark);
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: 
+    3px 3px 0 rgba(0,0,0,0.2),
+    0 4px 12px rgba(0,0,0,0.3);
+  transform: rotate(2deg);
+  z-index: 50;
+  opacity: 0.92;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.minimap-container:hover {
+  opacity: 1;
+  transform: rotate(0deg) scale(1.05);
+}
+
+.minimap-label {
+  font-size: 0.6rem;
+  color: var(--text-dark);
+  text-align: center;
+  letter-spacing: 2px;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+#minimap {
+  display: block;
+  background: var(--arena-bg);
+  border-radius: 3px;
+  border: 2px solid var(--cardboard-dark);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Responsive minimap */
+@media (max-width: 600px) {
+  .minimap-container {
+    top: 8px;
+    right: 8px;
+    padding: 3px;
+  }
+  
+  .minimap-label {
+    font-size: 0.5rem;
+  }
+}
+
+@media (max-height: 500px) {
+  .minimap-container {
+    top: 6px;
+    right: 6px;
+    transform: rotate(2deg) scale(0.8);
+    transform-origin: top right;
+  }
+}
+
+/* ===== CONTROLS HINT ===== */
+.controls-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.key-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: #fffef5;
+  border: 2px solid var(--cardboard-dark);
+  border-radius: 6px;
+  font-size: 1.3rem;
+  color: var(--text-dark);
+  box-shadow: 0 3px 0 var(--cardboard-dark);
+}
+
+.hint-text {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin-left: 0.5rem;
+}
+
+/* ===== QUESTION OVERLAY ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fade-in 0.3s;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Question Modal - Takeout Menu Style */
+.question-modal {
+  width: 90%;
+  max-width: 400px;
+  padding: 0;
+  text-align: center;
+  background: var(--cardboard);
+  border-radius: 8px;
+  border: 4px solid var(--cardboard-dark);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  animation: modal-pop 0.3s;
+  overflow: hidden;
+}
+
+@keyframes modal-pop {
+  from { transform: scale(0.8) rotate(-5deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.modal-title {
+  font-size: 1.4rem;
+  color: white;
+  background: var(--pizza-sauce);
+  padding: 0.8rem;
+  margin: 0;
+  text-shadow: 2px 2px 0 var(--pizza-sauce-dark);
+}
+
+.question-card {
+  background: #fffef5;
+  padding: 1.2rem;
+  margin: 0;
+}
+
+.question-text {
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+  color: var(--text-dark);
+}
+
+.question-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.option-btn {
+  font-family: 'Chewy', cursive;
+  font-size: 1.3rem;
+  padding: 0.8rem;
+  background: var(--cardboard-light);
+  color: var(--text-dark);
+  border: 3px solid var(--cardboard-dark);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: 0 3px 0 var(--cardboard-dark);
+}
+
+.option-btn:hover {
+  background: var(--pizza-cheese-light);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--cardboard-dark);
+}
+
+.option-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--cardboard-dark);
+}
+
+.option-btn.correct {
+  background: var(--basil);
+  border-color: #27ae60;
+  color: white;
+}
+
+.option-btn.incorrect {
+  background: var(--pizza-sauce);
+  border-color: var(--pizza-sauce-dark);
+  color: white;
+  animation: shake 0.4s;
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.question-feedback {
+  padding: 0.8rem;
+  font-size: 1.1rem;
+  background: var(--cardboard);
+}
+
+.question-feedback.hidden {
+  display: none;
+}
+
+.question-feedback.correct {
+  background: rgba(0, 184, 148, 0.3);
+  color: var(--basil);
+}
+
+.question-feedback.incorrect {
+  background: rgba(214, 48, 49, 0.3);
+  color: var(--pizza-sauce);
+}
+
+/* ===== END SCREEN ===== */
+.end-container {
+  text-align: center;
+  padding: 1.5rem;
+  max-width: 420px;
+  width: 90%;
+  background: var(--cardboard);
+  border-radius: 8px;
+  border: 4px solid var(--cardboard-dark);
+  box-shadow: 
+    inset 0 0 20px rgba(0,0,0,0.1),
+    0 10px 40px rgba(0,0,0,0.4);
+}
+
+.end-pizza {
+  font-size: 5rem;
+  display: block;
+  animation: pizza-spin 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+.end-title {
+  font-size: 2.2rem;
+  margin: 0.5rem 0;
+  color: var(--text-dark);
+}
+
+.end-title.win {
+  color: var(--basil);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+}
+
+.end-title.lose {
+  color: var(--pizza-sauce);
+}
+
+.end-message {
+  font-size: 1rem;
+  color: var(--text-dark);
+  margin-bottom: 1rem;
+  opacity: 0.8;
+}
+
+/* Stats as receipt */
+.end-stats {
+  background: #fffef5;
+  color: var(--text-dark);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border-radius: 2px;
+  font-size: 1rem;
+  line-height: 1.8;
+  text-align: left;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  border-left: 4px solid var(--pizza-sauce);
+}
+
+.end-stats::before {
+  content: '🧾 FINAL SCORES';
+  display: block;
+  font-size: 0.85rem;
+  color: var(--pizza-sauce);
+  margin-bottom: 0.5rem;
+  letter-spacing: 1px;
+  border-bottom: 1px dashed var(--cardboard);
+  padding-bottom: 0.5rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.2rem 0;
+}
+
+.stat-row.player-row {
+  background: rgba(255, 107, 107, 0.15);
+  margin: 0 -0.5rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 3px;
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stat-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.stat-value {
+  font-weight: bold;
+}
+
+.stat-value.winner {
+  color: var(--basil);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .game-title { font-size: 2.5rem; }
+  .pizza-icon { font-size: 3.5rem; }
+  .game-timer { font-size: 1.8rem; }
+  .territory-percent { font-size: 1.3rem; }
+  .key-hint { width: 32px; height: 32px; font-size: 1.1rem; }
+  .instructions { font-size: 0.9rem; line-height: 1.8; }
+  .pizza-btn { font-size: 1.3rem; padding: 14px 28px; min-width: 150px; }
+  .hud-section { padding: 0.4rem 0.6rem; }
+}
+
+@media (max-height: 650px) {
+  .game-container { padding: 0.3rem; }
+  .hud { margin-bottom: 0.3rem; }
+  .effect-banner { padding: 0.4rem; margin-bottom: 0.3rem; }
+  .controls-hint { padding: 0.3rem; margin-top: 0.3rem; }
+  .key-hint { width: 28px; height: 28px; font-size: 0.9rem; }
+}

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mini Game Arcade - A collection of fun pixel games">
+  <meta name="theme-color" content="#0f0f23">
+  <title>Mini Game Arcade</title>
+  <!-- Pixel Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --bg-dark: #0f0f23;
+      --bg-mid: #1a1a2e;
+      --bg-light: #2d2d44;
+      
+      --pixel-cyan: #00ffff;
+      --pixel-magenta: #ff00ff;
+      --pixel-yellow: #ffff00;
+      --pixel-green: #00ff00;
+      --pixel-orange: #ff8800;
+      --pixel-blue: #0088ff;
+      --pixel-purple: #8800ff;
+      --pixel-red: #ff4444;
+      
+      --text-light: #ffffff;
+      --text-muted: #888899;
+    }
+
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      image-rendering: pixelated;
+    }
+
+    /* Scanline effect */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.1) 2px,
+        rgba(0,0,0,0.1) 4px
+      );
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* ===== CONTAINER ===== */
+    .arcade-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    /* ===== HEADER ===== */
+    .arcade-header {
+      margin-bottom: 3rem;
+    }
+
+    .arcade-title {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-light);
+      text-shadow: 
+        4px 4px 0 var(--pixel-blue),
+        -2px -2px 0 var(--pixel-purple);
+      animation: title-glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes title-glow {
+      from {
+        text-shadow: 
+          4px 4px 0 var(--pixel-blue),
+          -2px -2px 0 var(--pixel-purple);
+      }
+      to {
+        text-shadow: 
+          4px 4px 8px var(--pixel-cyan),
+          -2px -2px 8px var(--pixel-magenta);
+      }
+    }
+
+    .arcade-subtitle {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+    }
+
+    .pixel-divider {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 1.5rem 0;
+    }
+
+    .pixel-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--pixel-yellow);
+      animation: dot-blink 1s infinite;
+    }
+
+    .pixel-dot:nth-child(2) { animation-delay: 0.2s; background: var(--pixel-cyan); }
+    .pixel-dot:nth-child(3) { animation-delay: 0.4s; background: var(--pixel-magenta); }
+    .pixel-dot:nth-child(4) { animation-delay: 0.6s; background: var(--pixel-green); }
+    .pixel-dot:nth-child(5) { animation-delay: 0.8s; background: var(--pixel-orange); }
+
+    @keyframes dot-blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ===== GAME CARDS GRID ===== */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      padding: 1rem;
+    }
+
+    /* ===== GAME CARD ===== */
+    .game-card {
+      background: var(--bg-mid);
+      border: 4px solid var(--bg-light);
+      padding: 1.5rem;
+      text-align: center;
+      position: relative;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 4px solid transparent;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-glow);
+    }
+
+    .game-card:hover::before {
+      border-color: var(--card-glow);
+      box-shadow: 
+        0 0 20px var(--card-glow),
+        inset 0 0 20px rgba(255,255,255,0.05);
+      animation: card-pulse 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes card-pulse {
+      from { box-shadow: 0 0 20px var(--card-glow), inset 0 0 20px rgba(255,255,255,0.05); }
+      to { box-shadow: 0 0 40px var(--card-glow), inset 0 0 30px rgba(255,255,255,0.1); }
+    }
+
+    /* Coming soon card */
+    .game-card.coming-soon { opacity: 0.6; }
+
+    /* Card icon */
+    .card-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: icon-float 2s ease-in-out infinite;
+    }
+
+    @keyframes icon-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Card title */
+    .card-title {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    }
+
+    /* Card description */
+    .card-description {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    /* Play button */
+    .play-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.8rem;
+      padding: 12px 24px;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      border: 3px solid var(--card-glow);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .play-btn:hover {
+      background: var(--card-glow);
+      color: var(--bg-dark);
+      transform: scale(1.05);
+    }
+
+    .play-btn:active {
+      transform: scale(0.95);
+    }
+
+    .play-btn.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .play-btn.disabled:hover {
+      background: var(--bg-dark);
+      color: var(--text-light);
+      transform: none;
+    }
+
+    /* Coming soon badge */
+    .coming-soon-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.5rem;
+      background: var(--pixel-purple);
+      color: var(--text-light);
+      padding: 4px 8px;
+      animation: badge-blink 1s infinite;
+    }
+
+    @keyframes badge-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ===== CATEGORY SECTIONS ===== */
+    .category-section {
+      margin-bottom: 2.5rem;
+    }
+
+    .category-title {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-bottom: 1rem;
+      text-align: left;
+      padding-left: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .category-title::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--bg-light), transparent);
+    }
+
+    .category-title.solo { color: var(--pixel-red); }
+    .category-title.dual { color: var(--pixel-cyan); }
+    .category-title.multi { color: var(--pixel-orange); }
+
+    /* Category hover glow colors */
+    .category-section.solo { --card-glow: var(--pixel-red); }
+    .category-section.dual { --card-glow: var(--pixel-cyan); }
+    .category-section.multi { --card-glow: var(--pixel-orange); }
+
+    /* ===== FOOTER ===== */
+    .arcade-footer {
+      margin-top: 3rem;
+      font-size: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .footer-text {
+      animation: text-flash 2s infinite;
+    }
+
+    @keyframes text-flash {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0.5; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .arcade-title { font-size: 1.5rem; }
+      .games-grid { grid-template-columns: 1fr; }
+      .card-icon { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="arcade-container">
+    <!-- Header -->
+    <header class="arcade-header">
+      <h1 class="arcade-title">MINI GAME</h1>
+      <h1 class="arcade-title" style="color: var(--pixel-yellow);">ARCADE</h1>
+      <p class="arcade-subtitle">SELECT A GAME TO PLAY</p>
+      
+      <div class="pixel-divider">
+        <div class="pixel-dot"></div>
+        <div class="pixel-dot"></div>
+        <div class="pixel-dot"></div>
+        <div class="pixel-dot"></div>
+        <div class="pixel-dot"></div>
+      </div>
+    </header>
+
+    <!-- SOLO Games -->
+    <section class="category-section solo">
+      <h2 class="category-title solo">SOLO</h2>
+      <div class="games-grid">
+        <!-- Light Buzzer -->
+        <div class="game-card buzzer" onclick="window.location.href='LightBuzzer/index.html'">
+          <span class="card-icon">🚨</span>
+          <h2 class="card-title">LIGHT BUZZER</h2>
+          <p class="card-description">
+            Tap the lit buttons before<br>
+            time runs out! Test your<br>
+            reflexes in this arcade hit!
+          </p>
+          <button class="play-btn">PLAY</button>
+        </div>
+
+        <!-- Pizza Panic -->
+        <div class="game-card panic" onclick="window.location.href='PizzaPanic/index.html'">
+          <span class="card-icon">🍕</span>
+          <h2 class="card-title">PIZZA PANIC</h2>
+          <p class="card-description">
+            The pizza shop is EXPLODING!<br>
+            Shove slices into the bot's<br>
+            zone! Math unlocks chaos!
+          </p>
+          <button class="play-btn">PLAY</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DUAL Games -->
+    <section class="category-section dual">
+      <h2 class="category-title dual">DUAL</h2>
+      <div class="games-grid">
+        <!-- Dig the Treasure -->
+        <div class="game-card treasure" onclick="window.location.href='TreasureDig/index.html'">
+          <span class="card-icon">💎</span>
+          <h2 class="card-title">DIG THE TREASURE</h2>
+          <p class="card-description">
+            Race against a bot to find<br>
+            the buried diamond! Win math<br>
+            duels to earn more digs.
+          </p>
+          <button class="play-btn">PLAY</button>
+        </div>
+
+        <!-- Push Off Arena -->
+        <div class="game-card push" onclick="window.location.href='PushBattle/index.html'">
+          <span class="card-icon">💥</span>
+          <h2 class="card-title">PUSH OFF ARENA</h2>
+          <p class="card-description">
+            Bump your opponent out of<br>
+            the ring! Answer questions<br>
+            to earn power-ups.
+          </p>
+          <button class="play-btn">PLAY</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTIPLAYER Games -->
+    <section class="category-section multi">
+      <h2 class="category-title multi">MULTIPLAYER</h2>
+      <div class="games-grid">
+        <!-- Pizza Spill -->
+        <div class="game-card pizza" onclick="window.location.href='PizzaSpill/index.html'">
+          <span class="card-icon">🍕</span>
+          <h2 class="card-title">PIZZA SPILL</h2>
+          <p class="card-description">
+            Claim territory by closing<br>
+            loops! Answer questions for<br>
+            pizza chaos effects!
+          </p>
+          <button class="play-btn">PLAY</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="arcade-footer">
+      <p class="footer-text">INSERT COIN TO CONTINUE...</p>
+    </footer>
+  </div>
+</body>
+</html>
